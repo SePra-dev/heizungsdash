@@ -42,6 +42,16 @@
   @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
   .bar { height: 10px; background: var(--card2); border-radius: 6px; overflow: hidden; margin-top: 8px; }
   .bar > div { height: 100%; background: var(--accent); }
+  .chart-toggle { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .chart-toggle .chart-btn { width: auto; margin-top: 0; padding: 6px 12px; font-weight: 500; color: var(--muted); }
+  .chart-toggle .chart-btn.active { color: #1a1a1a; background: var(--accent); }
+  .chart-grid { stroke: #2c364e; stroke-width: 1; }
+  .chart-label { fill: var(--muted); font-size: 11px; }
+  #chart .bar-rect { fill: var(--accent); opacity: .85; }
+  #chart .bar-rect:hover { opacity: 1; }
+  #chart .line-path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  #chart .dot { fill: #f5a623; }
+  #chart .dot:hover { r: 5; }
 </style>
 </head>
 <body>
@@ -87,6 +97,16 @@
     <h3>Tipp des Tages</h3>
     <div class="tip" id="tip"></div>
     <div class="navhint">Tipp wechseln: ◀ ▶ Pfeiltasten &nbsp;·&nbsp; <span id="tip-count"></span></div>
+  </div>
+
+  <div class="section card">
+    <h3>Verlauf der Ablesungen</h3>
+    <div class="chart-toggle">
+      <button type="button" class="ghost chart-btn active" data-mode="verbrauch" style="margin-top:0">Verbrauch pro Intervall</button>
+      <button type="button" class="ghost chart-btn" data-mode="zaehler" style="margin-top:0">Zählerstand</button>
+    </div>
+    <svg id="chart" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto"></svg>
+    <div class="small" id="chart-note"></div>
   </div>
 
   <div class="section card">
