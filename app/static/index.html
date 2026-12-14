@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas-Abschlag Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1420; --card: #1a2132; --card2: #232c42; --text: #e8edf5;
+    --muted: #9aa7bd; --accent: #f5a623; --good: #3fb27f; --bad: #e0565f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: .85rem; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .big { font-size: 1.7rem; font-weight: 700; }
+  .small { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .accent { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #2c364e; }
+  th { color: var(--muted); font-weight: 500; }
+  label { display: block; font-size: .78rem; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #38425c;
+    background: var(--card2); color: var(--text); font-size: .9rem; }
+  button { margin-top: 14px; width: 100%; padding: 10px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #1a1a1a; font-weight: 700; cursor: pointer; }
+  button.ghost { background: var(--card2); color: var(--text); margin-top: 8px; }
+  .tip { border-left: 4px solid var(--accent); padding-left: 14px; }
+  .tip .kat { display: inline-block; font-size: .7rem; background: var(--card2); border-radius: 20px;
+    padding: 3px 10px; color: var(--accent); margin-bottom: 8px; }
+  .tip h4 { margin: 0 0 6px; font-size: 1.1rem; }
+  .tip p { margin: 0 0 6px; color: var(--text); line-height: 1.5; font-size: .92rem; }
+  .tip .sav { color: var(--good); font-size: .8rem; }
+  .navhint { color: var(--muted); font-size: .75rem; margin-top: 10px; }
+  .section { margin-top: 26px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+  .bar { height: 10px; background: var(--card2); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔥 Gas-Abschlag Dashboard</h1>
+  <div class="sub" id="subtitle">Lade …</div>
+
+  <div class="grid" id="kpi"></div>
+
+  <div class="section two-col">
+    <div class="card">
+      <h3>Letzte Ablesung</h3>
+      <div id="last-reading">Noch keine Ablesungen erfasst.</div>
+      <h3 style="margin-top:18px">Neue Zählerablesung</h3>
+      <form id="form-reading">
+        <label>Datum</label><input type="date" id="r-date" required>
+        <label>Zählerstand (m³)</label><input type="number" id="r-value" step="0.001" required>
+        <button type="submit">Ablesewert speichern</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Vertrag &amp; Tarif</h3>
+      <form id="form-settings">
+        <label>Arbeitspreis (ct/kWh)</label><input type="number" id="s-arbeitspreis" step="0.001" required>
+        <label>Grundpreis (€/Monat)</label><input type="number" id="s-grundpreis" step="0.01" required>
+        <label>Bonus (€)</label><input type="number" id="s-bonus" step="0.01" required>
+        <label>Bonus-Anrechnung</label>
+        <select id="s-bonus_anrechnung">
+          <option value="jahresabrechnung">einmalig bei Jahresabrechnung</option>
+          <option value="monatlich">anteilig monatlich (im Abschlag)</option>
+        </select>
+        <label>Aktueller monatlicher Abschlag (€)</label><input type="number" id="s-abschlag" step="0.01" required>
+        <label>Brennwert (kWh/m³, s. Gasrechnung)</label><input type="number" id="s-brennwert" step="0.01" required>
+        <label>Zustandszahl (s. Gasrechnung)</label><input type="number" id="s-zustandszahl" step="0.001" required>
+        <label>Beginn Abrechnungszeitraum (MM-TT)</label><input type="text" id="s-billing_start" pattern="\d{2}-\d{2}" required>
+        <label>Vorjahresverbrauch (m³, optional)</label><input type="number" id="s-vorjaehrerverbrauch" step="0.1">
+        <button type="submit">Einstellungen speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="section card tip-card">
+    <h3>Tipp des Tages</h3>
+    <div class="tip" id="tip"></div>
+    <div class="navhint">Tipp wechseln: ◀ ▶ Pfeiltasten &nbsp;·&nbsp; <span id="tip-count"></span></div>
+  </div>
+
+  <div class="section card">
+    <h3>Alle Ablesungen</h3>
+    <table id="readings-table">
+      <thead><tr><th>Datum</th><th>Zählerstand (m³)</th><th>Verbrauch seit Vormonat (m³)</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
